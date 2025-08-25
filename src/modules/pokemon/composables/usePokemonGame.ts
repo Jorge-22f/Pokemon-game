@@ -16,7 +16,7 @@ export const usePokemonGame = () => {
   const isLoading = computed(() => pokemons.value.length === 0);
 
   const getPokemons = async (): Promise<Pokemon[]> => {
-    const response = await pokemonApi.get<PokemonListResponse>('/?limit=1025');
+    const response = await pokemonApi.get<PokemonListResponse>('/?limit=649');
 
     const pokemonsArray = response.data.results.map((pokemon) => {
       const urlParts = pokemon.url.split('/');
@@ -56,8 +56,6 @@ export const usePokemonGame = () => {
     await new Promise((r) => setTimeout(r, 750));
     pokemons.value = await getPokemons();
     getNextRound();
-
-    console.log(pokemonOptions);
   });
 
   return {
