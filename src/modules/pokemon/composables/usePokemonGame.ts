@@ -1,6 +1,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { GameStatus, type Pokemon, type PokemonListResponse } from '../interfaces';
 import { pokemonApi } from '../api/pokemonApi';
+import confetti from 'canvas-confetti';
 
 export const usePokemonGame = () => {
   const gameStatus = ref<GameStatus>(GameStatus.Playing);
@@ -9,13 +10,13 @@ export const usePokemonGame = () => {
 
   const randomPokemon = computed(() => {
     const randomIndex = Math.floor(Math.random() * pokemonOptions.value.length);
-    return pokemonOptions.value[randomIndex].name;
+    return pokemonOptions.value[randomIndex];
   });
 
   const isLoading = computed(() => pokemons.value.length === 0);
 
   const getPokemons = async (): Promise<Pokemon[]> => {
-    const response = await pokemonApi.get<PokemonListResponse>('/?limit=151');
+    const response = await pokemonApi.get<PokemonListResponse>('/?limit=1025');
 
     const pokemonsArray = response.data.results.map((pokemon) => {
       const urlParts = pokemon.url.split('/');
@@ -35,12 +36,28 @@ export const usePokemonGame = () => {
     pokemons.value = pokemons.value.slice(howMany);
   };
 
+  const checkAnswer = (id: number) => {
+    const hasWon = randomPokemon.value.id === id;
+
+    if (hasWon) {
+      gameStatus.value = GameStatus.Won;
+      confetti({
+        particleCount: 300,
+        spread: 150,
+        origin: { y: 0.6 },
+      });
+      return;
+    }
+
+    gameStatus.value = GameStatus.Lost;
+  };
+
   onMounted(async () => {
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 750));
     pokemons.value = await getPokemons();
     getNextRound();
 
-    console.log(pokemonOptions.value);
+    console.log(pokemonOptions);
   });
 
   return {
@@ -51,5 +68,6 @@ export const usePokemonGame = () => {
 
     // Methods
     getNextRound,
+    checkAnswer,
   };
 };
